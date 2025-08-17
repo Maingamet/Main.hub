@@ -1,0 +1,169 @@
+-- ⚡ Mai Hub - Completo
+-- Feito para Delta Executor
+-- Funções: ESP, Auto Steal, Fly, Speed, Teleporte, Auto Hop, Auto Buy, Air Jump
+
+local MaiHub = Instance.new("ScreenGui")
+local Frame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+
+MaiHub.Name = "MaiHub"
+MaiHub.Parent = game.CoreGui
+
+Frame.Size = UDim2.new(0, 300, 0, 420)
+Frame.Position = UDim2.new(0.5, -150, 0.5, -200)
+Frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+Frame.Parent = MaiHub
+
+Title.Text = "⚡ Mai Hub ⚡"
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.BackgroundColor3 = Color3.fromRGB(50,50,50)
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 24
+Title.Parent = Frame
+
+-- Função para criar botões
+local function CreateBtn(name, pos, callback)
+    local btn = Instance.new("TextButton")
+    btn.Text = name
+    btn.Size = UDim2.new(1, -20, 0, 30)
+    btn.Position = UDim2.new(0, 10, 0, pos)
+    btn.BackgroundColor3 = Color3.fromRGB(45,45,45)
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.TextSize = 18
+    btn.Parent = Frame
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- BOTÕES DO HUB
+--------------------------------------------------------
+
+-- 1. ESP
+local ESP_ON = false
+CreateBtn("ESP",  60, function()
+    ESP_ON = not ESP_ON
+    if ESP_ON then
+        for _,v in pairs(game.Workspace:GetChildren()) do
+            if v:IsA("Model") and v:FindFirstChild("HumanoidRootPart") then
+                if not v.HumanoidRootPart:FindFirstChild("MaiESP") then
+                    local Billboard = Instance.new("BillboardGui", v.HumanoidRootPart)
+                    Billboard.Name = "MaiESP"
+                    Billboard.Size = UDim2.new(0,100,0,50)
+                    Billboard.AlwaysOnTop = true
+
+                    local Label = Instance.new("TextLabel", Billboard)
+                    Label.Size = UDim2.new(1,0,1,0)
+                    Label.Text = v.Name
+                    Label.TextColor3 = Color3.fromRGB(0,255,0)
+                    Label.BackgroundTransparency = 1
+                end
+            end
+        end
+        print("✅ ESP Ativado")
+    else
+        for _,v in pairs(game.Workspace:GetDescendants()) do
+            if v:IsA("BillboardGui") and v.Name == "MaiESP" then
+                v:Destroy()
+            end
+        end
+        print("❌ ESP Desativado")
+    end
+end)
+
+-- 2. Auto Steal
+CreateBtn("Auto Steal", 100, function()
+    for _, brainrot in pairs(game.Workspace:GetChildren()) do
+        if brainrot:IsA("Model") and brainrot:FindFirstChild("Brainrot") then
+            if brainrot.Brainrot:FindFirstChild("ClickDetector") then
+                fireclickdetector(brainrot.Brainrot.ClickDetector)
+            end
+        end
+    end
+    print("✅ Auto Steal Executado")
+end)
+
+-- 3. Fly
+CreateBtn("Fly", 140, function()
+    local plr = game.Players.LocalPlayer
+    local hrp = plr.Character:WaitForChild("HumanoidRootPart")
+    local UIS = game:GetService("UserInputService")
+    local RunService = game:GetService("RunService")
+
+    local flying = true
+    local speed = 50
+
+    print("✅ Fly Ativado (WASD para mover)")
+
+    RunService.RenderStepped:Connect(function()
+        if flying then
+            local moveDir = Vector3.new()
+            if UIS:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + (workspace.CurrentCamera.CFrame.LookVector) end
+            if UIS:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - (workspace.CurrentCamera.CFrame.LookVector) end
+            if UIS:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - (workspace.CurrentCamera.CFrame.RightVector) end
+            if UIS:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + (workspace.CurrentCamera.CFrame.RightVector) end
+            hrp.CFrame = hrp.CFrame + moveDir * (speed * RunService.Heartbeat:Wait())
+        end
+    end)
+end)
+
+-- 4. Speed Hack
+CreateBtn("Speed", 180, function()
+    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 100
+    print("✅ Speed Ativado (100)")
+end)
+
+-- 5. Teleporte para Base
+CreateBtn("TP Base", 220, function()
+    local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
+    hrp.CFrame = CFrame.new(0,5,0) -- <<< coloque as coordenadas reais da base
+    print("✅ Teleportado para a Base")
+end)
+
+-- 6. Auto Server Hop
+CreateBtn("Auto Server Hop", 260, function()
+    local TeleportService = game:GetService("TeleportService")
+    local Players = game:GetService("Players")
+    TeleportService:Teleport(game.PlaceId, Players.LocalPlayer)
+end)
+
+-- 7. Auto Buy
+CreateBtn("Auto Buy", 300, function()
+    local args = {
+        [1] = "BrainrotItem",
+        [2] = 1
+    }
+    game:GetService("ReplicatedStorage").BuyItem:FireServer(unpack(args))
+    print("✅ Auto Buy Executado")
+end)
+
+-- 8. Air Jump
+CreateBtn("Air Jump", 340, function()
+    local UIS = game:GetService("UserInputService")
+    local plr = game.Players.LocalPlayer
+    local hum = plr.Character:WaitForChild("Humanoid")
+
+    UIS.JumpRequest:Connect(function()
+        hum:ChangeState("Jumping")
+    end)
+    print("✅ Air Jump Ativado")
+end)
+
+-- 9. Botão OFF
+CreateBtn("❌ Desativar Tudo", 380, function()
+    MaiHub:Destroy()
+    print("❌ Mai Hub Fechado")
+end)
+
+-- Atalho de Teclado (RightShift para abrir/fechar)
+local UIS = game:GetService("UserInputService")
+local toggle = true
+UIS.InputBegan:Connect(function(input, gp)
+    if not gp and input.KeyCode == Enum.KeyCode.RightShift then
+        toggle = not toggle
+        Frame.Visible = toggle
+    end
+end)
+
+print("⚡ Mai Hub Carregado com Sucesso!")
